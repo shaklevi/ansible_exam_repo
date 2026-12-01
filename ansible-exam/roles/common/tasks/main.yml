@@ -2,9 +2,11 @@
 ---
 # tasks file for common
 
+
 - name: Ping
   ping:
 
+- name:  Debian tasks
   when: ansible_facts["os_family"] == "Debian"
   block:
     - name: Create user student - Ubuntu
@@ -45,7 +47,7 @@
       when: reboot_required_file.stat.exists
      
   
-
+- name:  RedHAT tasks
   when: ansible_facts["os_family"] == "RedHat"
   block:
 
@@ -61,13 +63,21 @@
         password: "{{ my_vault_pass | password_hash('sha512', vault_password_salt) }}"
         update_password: on_create
       become: true
-  
+
     - name: Update dnf package cache
       dnf: 
         name: "*"
         state: latest
         update_cache: yes
       become: true
-      when: ansible_facts["os_family"] == "RedHat"
-      
+  
+
+# Everything from here on runs as 'student'
+- name: Run remaining tasks as app user
+  become: true
+  become_user: student
+  block:
+    - name: Check current user (outputs 'student')
+      ansible.builtin.command: whoami
+        
 
