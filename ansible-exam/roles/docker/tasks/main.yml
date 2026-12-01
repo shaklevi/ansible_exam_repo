@@ -98,3 +98,27 @@
   community.docker.docker_login:
     username: "{{ docker_user }}"
     password: "{{ docker_pass }}"
+
+
+- name: Deploy app
+  vars:
+    app_env_vars: >-
+      {{
+        dict(
+          lookup('ansible.builtin.file', role_path + '/files/app.env').splitlines()
+          
+          
+          | reject('match', '^\s*(#|$)')
+          | select('search', '=')
+          | map('split', '=', 1)
+        )
+      }}
+  community.docker.docker_container:
+    name: "{{ app_env_vars.APP_NAME }}"
+    image:  nginx:alpine
+    state: started
+    restart_policy: unless-stopped
+    env: "{{ app_env_vars }}"
+    ports: 
+      - "{{ app_env_vars.APP_PORT }}:{{ app_env_vars.APP_PORT }}" 
+
