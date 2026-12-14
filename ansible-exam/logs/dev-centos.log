@@ -1,0 +1,20 @@
+2026-12-09T13:17:50.028958983Z /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-09T13:17:50.039573417Z /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-09T13:17:50.039587477Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-09T13:17:50.053693044Z 10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
+2026-12-09T13:17:50.124208674Z 10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf
+2026-12-09T13:17:50.125484723Z /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-09T13:17:50.127990355Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-09T13:17:50.147256831Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-09T13:17:50.170633666Z /docker-entrypoint.sh: Configuration complete; ready for start up
+2026-12-14T08:55:25.498532511Z /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-14T08:55:25.540519574Z /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-14T08:55:25.540534885Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-14T08:55:25.540536867Z 10-listen-on-ipv6-by-default.sh: info: IPv6 listen already enabled
+2026-12-14T08:55:25.540538380Z /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-14T08:55:25.540539831Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-14T08:55:25.548164254Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-14T08:55:25.551285980Z /docker-entrypoint.sh: Configuration complete; ready for start up
+2026-12-14T11:02:05.892142993Z 172.17.0.1 - - [14/Dec/2026:11:02:05 +0000] "GET / HTTP/1.1" 200 896 "-" "ansible-httpget" "-"
+2026-12-14T11:05:55.609345624Z 172.17.0.1 - - [14/Dec/2026:11:05:55 +0000] "GET / HTTP/1.1" 200 896 "-" "ansible-httpget" "-"
+2026-12-14T11:08:14.160855732Z 172.17.0.1 - - [14/Dec/2026:11:08:14 +0000] "GET / HTTP/1.1" 200 896 "-" "ansible-httpget" "-"

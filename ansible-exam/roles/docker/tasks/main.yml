@@ -99,20 +99,21 @@
     username: "{{ docker_user }}"
     password: "{{ docker_pass }}"
 
+- name:  Load app.env variables for the role
+  set_fact:
+    app_env_vars: >-
+        {{
+          dict(
+            lookup('ansible.builtin.file', role_path + '/files/app.env').splitlines()
+            
+            
+            | reject('match', '^\s*(#|$)')
+            | select('search', '=')
+            | map('split', '=', 1)
+          )
+        }}
 
 - name: Deploy app
-  vars:
-    app_env_vars: >-
-      {{
-        dict(
-          lookup('ansible.builtin.file', role_path + '/files/app.env').splitlines()
-          
-          
-          | reject('match', '^\s*(#|$)')
-          | select('search', '=')
-          | map('split', '=', 1)
-        )
-      }}
   community.docker.docker_container:
     name: "{{ app_env_vars.APP_NAME }}"
     image:  nginx:alpine
@@ -137,16 +138,55 @@
     var: output.stderr_lines
 
 - name : Run env inside the container and show environment variables
-  shell : docker exec -it exam-app env
+  shell : docker exec {{ app_env_vars.APP_NAME }} env
   register: output
   until: 
     - "'APP_NAME=' in output.stdout"
     - "'APP_ENV=' in output.stdout"
     - "'APP_PORT=' in output.stdout"
     - "'NGINX_PORT=' in output.stdout"
-  ignore_errors: yes
   
 - name: Show env variables
   debug: 
     var: output.stdout_lines
 
+- name : Ensure /logs directory exists on control node
+  file:
+    path: /logs
+    state: directory
+    mode: '0755'
+  delegate_to: localhost
+  run_once: true
+
+- name :  Fetch the container logs
+  shell: docker logs -t "{{ app_env_vars.APP_NAME }}"
+  register: container_log
+
+- name : Save container logs to file in /logs folder
+  copy:
+    content: "{{ container_log.stdout }}\n"  
+    dest: "logs/{{ inventory_hostname }}.log"
+    mode: '0644'
+  delegate_to: localhost
+
+- name : Curl the nginx port 8080
+  uri: 
+    url: http://localhost:8080
+    method: GET
+    return_content: yes
+  register: http_response
+
+- name: Output curl response  status
+  debug: 
+    var: http_response.status
+
+- name: Output curl response body
+  debug: 
+    var: http_response.content
+
+- name : Save http response log to file in /logs folder
+  copy:
+    content: "{{ http_response }}\n"  
+    dest: "logs/{{ inventory_hostname }}-http.log"
+    mode: '0644'
+  delegate_to: localhost
