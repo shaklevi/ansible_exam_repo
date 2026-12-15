@@ -1,10 +1,10 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for common
-
-
+ 
 - name: Ping
   ping:
+
 
 - name:  Debian tasks
   when: ansible_facts["os_family"] == "Debian"
@@ -18,7 +18,7 @@
         shell: /bin/bash
         append: true
         groups: sudo
-        password: "{{ my_vault_pass | password_hash('sha512', vault_password_salt) }}"
+        password: "{{ my_vault_pass }}"
         update_password: on_create
       become: true
     
@@ -60,7 +60,7 @@
         shell: /bin/bash
         append: true
         groups: wheel
-        password: "{{ my_vault_pass | password_hash('sha512', vault_password_salt) }}"
+        password: "{{ my_vault_pass }}"
         update_password: on_create
       become: true
 
@@ -79,5 +79,38 @@
   block:
     - name: Check current user (outputs 'student')
       ansible.builtin.command: whoami
-        
+
+- name: Verify new student user has sudo access before proceeding 
+  command: sudo -n true
+  changed_when: false
+
+- name: Set admin group name based on OS
+  set_fact:
+    admin_group: "{{ 'sudo' if  ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
+
+
+- name: Get members of the sudo groups
+  getent:
+    database: group
+    key: "{{ admin_group }}"
+    fail_key: false
+
+- name: Identify default sudo users to Remove
+  set_fact:
+    users_to_remove: "{{ (ansible_facts['getent_group'][admin_group][2] | default('')).split(',') | reject('equalto', '') | difference(protected_users) }}"
+
+- name: Remove initial sudo users
+  user:
+    name: "{{ item }}"
+    state: absent
+    remove: false
+    force: true
+
+  loop: "{{ users_to_remove }}"
+
+
+
+
+  
+  
 

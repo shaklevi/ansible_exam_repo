@@ -18,3 +18,12 @@
 2026-12-14T11:02:05.892142993Z 172.17.0.1 - - [14/Dec/2026:11:02:05 +0000] "GET / HTTP/1.1" 200 896 "-" "ansible-httpget" "-"
 2026-12-14T11:05:55.609345624Z 172.17.0.1 - - [14/Dec/2026:11:05:55 +0000] "GET / HTTP/1.1" 200 896 "-" "ansible-httpget" "-"
 2026-12-14T11:08:14.160855732Z 172.17.0.1 - - [14/Dec/2026:11:08:14 +0000] "GET / HTTP/1.1" 200 896 "-" "ansible-httpget" "-"
+2026-12-14T11:12:15.702287032Z 172.17.0.1 - - [14/Dec/2026:11:12:15 +0000] "GET / HTTP/1.1" 200 896 "-" "ansible-httpget" "-"
+2026-12-15T14:38:37.340636115Z /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-15T14:38:37.341588842Z /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-15T14:38:37.349558833Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-15T14:38:37.370051077Z 10-listen-on-ipv6-by-default.sh: info: IPv6 listen already enabled
+2026-12-15T14:38:37.370679781Z /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-15T14:38:37.373553534Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-15T14:38:37.406358200Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-15T14:38:37.406374929Z /docker-entrypoint.sh: Configuration complete; ready for start up
