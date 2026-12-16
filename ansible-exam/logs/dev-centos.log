@@ -27,3 +27,44 @@
 2026-12-15T14:38:37.373553534Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
 2026-12-15T14:38:37.406358200Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
 2026-12-15T14:38:37.406374929Z /docker-entrypoint.sh: Configuration complete; ready for start up
+2026-12-15T15:00:13.411750317Z 172.17.0.1 - - [15/Dec/2026:15:00:13 +0000] "GET / HTTP/1.1" 200 896 "-" "ansible-httpget" "-"
+2026-12-15T15:18:02.229929588Z /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-15T15:18:02.230126047Z /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-15T15:18:02.232352089Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-15T15:18:02.241872600Z 10-listen-on-ipv6-by-default.sh: info: IPv6 listen already enabled
+2026-12-15T15:18:02.242169509Z /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-15T15:18:02.242177787Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-15T15:18:02.262878497Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-15T15:18:02.276570264Z /docker-entrypoint.sh: Configuration complete; ready for start up
+2026-12-15T15:49:58.882527165Z /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-15T15:49:58.885911633Z /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-15T15:49:58.887358794Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-15T15:49:58.923201423Z 10-listen-on-ipv6-by-default.sh: info: IPv6 listen already enabled
+2026-12-15T15:49:58.923216365Z /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-15T15:49:58.923218208Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-15T15:49:58.931818133Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-15T15:49:58.938948142Z /docker-entrypoint.sh: Configuration complete; ready for start up
+2026-12-15T15:54:23.073253505Z /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-15T15:54:23.073561534Z /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-15T15:54:23.083945838Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-15T15:54:23.104740297Z 10-listen-on-ipv6-by-default.sh: info: IPv6 listen already enabled
+2026-12-15T15:54:23.104754957Z /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-15T15:54:23.106074957Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-15T15:54:23.126284184Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-15T15:54:23.142591702Z /docker-entrypoint.sh: Configuration complete; ready for start up
+2026-12-15T18:15:46.389717978Z /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-15T18:15:46.390848604Z /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-15T18:15:46.404316413Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-15T18:15:46.416662236Z 10-listen-on-ipv6-by-default.sh: info: IPv6 listen already enabled
+2026-12-15T18:15:46.428424736Z /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-15T18:15:46.428440710Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-15T18:15:46.447991469Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-15T18:15:46.456390169Z /docker-entrypoint.sh: Configuration complete; ready for start up
+2026-12-16T06:41:17.054161719Z /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-16T06:41:17.084002252Z /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-16T06:41:17.084013423Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-16T06:41:17.084016930Z 10-listen-on-ipv6-by-default.sh: info: IPv6 listen already enabled
+2026-12-16T06:41:17.084018607Z /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-16T06:41:17.084020243Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-16T06:41:17.102586382Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-16T06:41:17.102619609Z /docker-entrypoint.sh: Configuration complete; ready for start up

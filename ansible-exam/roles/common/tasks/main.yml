@@ -50,7 +50,6 @@
 - name:  RedHAT tasks
   when: ansible_facts["os_family"] == "RedHat"
   block:
-
     - name: Create user student - CentOs
       user:
         name: student
@@ -71,6 +70,19 @@
         update_cache: yes
       become: true
   
+- name: Add SSH public key for the new user on Ubuntu
+  when: ansible_facts["os_family"] == "Debian"
+  ansible.posix.authorized_key:
+    user: student
+    state: present
+    key: "{{ lookup('ansible.builtin.file', 'student.pub' )}}"
+
+- name: Add SSH public key for the new user on Ubuntu
+  when: ansible_facts["os_family"] == "RedHat"
+  ansible.posix.authorized_key:
+    user: student
+    state: present
+    key: "{{ lookup('ansible.builtin.file', 'student_rsa.pub' )}}"
 
 # Everything from here on runs as 'student'
 - name: Run remaining tasks as app user
@@ -83,16 +95,23 @@
 - name: Verify new student user has sudo access before proceeding 
   command: sudo -n true
   changed_when: false
+  
 
 - name: Set admin group name based on OS
   set_fact:
+    ansible_user: student
+    ansible_ssh_private_key_file: ~/.ssh/"{{ 'student' if  ansible_facts['os_family'] == 'Debian' else 'student_rsa' }}"
+    ansible_become_password: "{{ my_vault_pass }}"
     admin_group: "{{ 'sudo' if  ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
+
+- name: Reset SSH connection
+  meta: reset_connection
 
 
 - name: Get members of the sudo groups
   getent:
     database: group
-    key: "{{ admin_group }}"
+    key: "{{ 'sudo' if  ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
     fail_key: false
 
 - name: Identify default sudo users to Remove
@@ -105,7 +124,6 @@
     state: absent
     remove: false
     force: true
-
   loop: "{{ users_to_remove }}"
 
 
