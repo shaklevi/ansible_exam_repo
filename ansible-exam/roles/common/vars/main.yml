@@ -3,5 +3,5 @@
 # vars file for common
 ansible_user_id: student
 protected_users:
-  - "{{ ansible_user_id }}"
+  - student
   - root

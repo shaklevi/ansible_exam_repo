@@ -5,70 +5,80 @@
 - name: Ping
   ping:
 
+- name: Check if student user is already reachable
+  ansible.builtin.ping:
+  register: common_student_ping
+  ignore_unreachable: true
+  become: false
 
-- name:  Debian tasks
+- name: Clear unreachable host error on first run
+  ansible.builtin.meta: clear_host_errors
+  when: common_student_ping is unreachable
+
+- name: Bootstrap student user on first run
+  when: common_student_ping is unreachable
+  vars:
+    ansible_user: "{{ initial_user }}"
+    ansible_ssh_private_key_file: "{{ initial_key }}"
+    ansible_become_password: ""
+  block:
+    - name: Gather minimal OS facts for bootstrap
+      ansible.builtin.setup:
+        gather_subset:
+          - "!all"
+          - "!min"
+          - distribution
+
+   
+- name: Create user student - Ubuntu or CentOS
+  ansible.builtin.user:
+    name: student
+    create_home: true
+    state: present
+    shell: /bin/bash
+    append: true
+    groups: "{{ 'sudo' if  ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
+    password: "{{ my_vault_pass | password_hash('sha512', vault_password_salt) }}"
+    update_password: on_create
+  become: true
+
+
+- name: Update apt package cache - Ubuntu
+  ansible.builtin.apt:
+    upgrade: safe
+    update_cache: true
+    cache_valid_time: 3600 
+    state: latest
   when: ansible_facts["os_family"] == "Debian"
-  block:
-    - name: Create user student - Ubuntu
-      user:
-        name: student
-        create_home: true
-        state: present
-        system: true
-        shell: /bin/bash
-        append: true
-        groups: sudo
-        password: "{{ my_vault_pass }}"
-        update_password: on_create
-      become: true
-    
-    
-    - name: Update apt package cache - Ubuntu
-      apt: 
-        state: latest
-        update_cache: yes
-      become: true
+  become: true
 
 
-    - name: Check if reboot required - Ubuntu
-      stat:
-        path: /var/run/reboot_required
-      register : reboot_required_file
+- name: Check if reboot required - Ubuntu
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: ubuntu_reboot_file
+  changed_when: ubuntu_reboot_file.stat.exists
+  when: ansible_facts["os_family"] == "Debian"
+  notify: Reboot Server
     
-    
-    - name: Reboot Ubuntu when required
-      reboot:
-        msg: Ubuntu OS is rebooed
-        connect_timeout: 5
-        reboot_timeout: 600
-        pre_reboot_delay: 0
-        post_reboot_delay: 30
-        test_command: whoami
-      when: reboot_required_file.stat.exists
-     
-  
-- name:  RedHAT tasks
+
+- name: Update dnf package cache - CentOS
+  ansible.builtin.dnf: 
+    name: "*"
+    state: latest
+    update_cache: yes
   when: ansible_facts["os_family"] == "RedHat"
-  block:
-    - name: Create user student - CentOs
-      user:
-        name: student
-        create_home: true
-        state: present
-        system: true
-        shell: /bin/bash
-        append: true
-        groups: wheel
-        password: "{{ my_vault_pass }}"
-        update_password: on_create
-      become: true
+  become: true
 
-    - name: Update dnf package cache
-      dnf: 
-        name: "*"
-        state: latest
-        update_cache: yes
-      become: true
+
+- name: Check if reboot required - CentOS
+  ansible.builtin.command: dnf needs-restarting -r
+  register: centos_reboot_check
+  changed_when: false
+  failed_when: centos_reboot_check.rc not in [0,1]
+  when: ansible_facts["os_family"] == "RedHat"
+  become: true
+  notify: Reboot Server
   
 - name: Add SSH public key for the new user on Ubuntu
   when: ansible_facts["os_family"] == "Debian"
@@ -76,59 +86,67 @@
     user: student
     state: present
     key: "{{ lookup('ansible.builtin.file', 'student.pub' )}}"
+  become: true
 
-- name: Add SSH public key for the new user on Ubuntu
+- name: Add SSH public key for the new user on RedHat
   when: ansible_facts["os_family"] == "RedHat"
   ansible.posix.authorized_key:
     user: student
     state: present
     key: "{{ lookup('ansible.builtin.file', 'student_rsa.pub' )}}"
-
-# Everything from here on runs as 'student'
-- name: Run remaining tasks as app user
   become: true
-  become_user: student
-  block:
-    - name: Check current user (outputs 'student')
-      ansible.builtin.command: whoami
 
-- name: Verify new student user has sudo access before proceeding 
-  command: sudo -n true
-  changed_when: false
-  
+
+
+
 
 - name: Set admin group name based on OS
-  set_fact:
+  ansible.builtin.set_fact:
     ansible_user: student
-    ansible_ssh_private_key_file: ~/.ssh/"{{ 'student' if  ansible_facts['os_family'] == 'Debian' else 'student_rsa' }}"
+    ansible_ssh_private_key_file: "~/.ssh/{{ 'student' if  ansible_facts['os_family'] == 'Debian' else 'student_rsa' }}"
     ansible_become_password: "{{ my_vault_pass }}"
+    ansible_become_exe: "{{ 'sudo.ws' if ansible_facts['os_family'] == 'Debian' else 'sudo'}}"
     admin_group: "{{ 'sudo' if  ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
 
 - name: Reset SSH connection
   meta: reset_connection
 
-
 - name: Get members of the sudo groups
-  getent:
+  ansible.builtin.getent:
     database: group
     key: "{{ 'sudo' if  ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
     fail_key: false
+  become: false
 
-- name: Identify default sudo users to Remove
+- name: Identify default sudo users to downgrade
   set_fact:
-    users_to_remove: "{{ (ansible_facts['getent_group'][admin_group][2] | default('')).split(',') | reject('equalto', '') | difference(protected_users) }}"
+    users_to_downgrade: "{{ (ansible_facts['getent_group'][admin_group][2] | default('')).split(',') | reject('equalto', '') | difference(protected_users) }}"
 
-- name: Remove initial sudo users
-  user:
-    name: "{{ item }}"
+- name: Remove default users from admin group (sudo/wheel)
+  ansible.builtin.command:
+    cmd: "gpasswd -d {{ item }} {{ admin_group }}"
+  loop: "{{ users_to_downgrade }}"
+  register: gpasswd_result
+  changed_when: "'is not a member of' not in gpasswd_result.stderr"
+  failed_when:
+    - gpasswd_result.rc != 0
+    - "'is not a member of' not in gpasswd_result.stderr"
+
+- name: cloud-init sudoers file
+  ansible.builtin.file:
+    path: /etc/sudoers.d/90-cloud-init-users
     state: absent
-    remove: false
-    force: true
-  loop: "{{ users_to_remove }}"
 
 
+- name: Run remaining tasks as app user
+  become: true
+  ansible.builtin.become_user: student
+  block:
+    - name: Check current user (outputs 'student')
+      ansible.builtin.command: whoami
+    - name: Verify new student user has sudo access before proceeding 
+      command: sudo -n true
+      changed_when: false
 
-
-  
   
 
