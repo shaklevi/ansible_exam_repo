@@ -1,23 +1,68 @@
-
 shl@shl-VMware-Virtual-Platform:~/ansible/ansible-exam$ ansible-playbook site.yml --ask-vault-pass
 Vault password:
 
 PLAY [Site Playbook] *****************************************************************************************************************************************************************************************
 
-TASK [Gathering Facts] ***************************************************************************************************************************************************************************************
-[WARNING]: Host 'dev-centos' is using the discovered Python interpreter at '/usr/bin/python3.12', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
-ok: [dev-centos]
-[WARNING]: Host 'dev-ubuntu' is using the discovered Python interpreter at '/usr/bin/python3.12', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
-ok: [dev-ubuntu]
+TASK [common : Check if student user is already reachable] ***************************************************************************************************************************************************
+[ERROR]: Task failed: Failed to connect to the host via ssh: Warning: Permanently added '56.228.42.110' (ED25519) to the list of known hosts.
+student@56.228.42.110: Permission denied (publickey).
+Origin: /home/shl/ansible/ansible-exam/roles/common/tasks/main.yml:5:3
 
-TASK [common : Ping] *****************************************************************************************************************************************************************************************
-ok: [dev-centos]
-ok: [dev-ubuntu]
+3 # tasks file for common
+4
+5 - name: Check if student user is already reachable
+    ^ column 3
 
-TASK [common : Create user student - Ubuntu] *****************************************************************************************************************************************************************
+fatal: [dev-ubuntu]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: Warning: Permanently added '56.228.42.110' (ED25519) to the list of known hosts.\r\nstudent@56.228.42.110: Permission denied (publickey).", "unreachable": true}
+...ignoring
+[ERROR]: Task failed: Failed to connect to the host via ssh: Warning: Permanently added '13.61.32.180' (ED25519) to the list of known hosts.
+student@13.61.32.180: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).
+Origin: /home/shl/ansible/ansible-exam/roles/common/tasks/main.yml:5:3
+
+3 # tasks file for common
+4
+5 - name: Check if student user is already reachable
+    ^ column 3
+
+fatal: [dev-centos]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: Warning: Permanently added '13.61.32.180' (ED25519) to the list of known hosts.\r\nstudent@13.61.32.180: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).", "unreachable": true}
+...ignoring
+
+TASK [common : Clear unreachable host error on first run] ****************************************************************************************************************************************************
+
+TASK [common : Gather minimal OS facts for bootstrap] ********************************************************************************************************************************************************
+[WARNING]: Host 'dev-ubuntu' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
+ok: [dev-ubuntu]
+[WARNING]: Host 'dev-centos' is using the discovered Python interpreter at '/usr/bin/python3.9', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.21/reference_appendices/interpreter_discovery.html for more information.
+ok: [dev-centos]
+
+TASK [common : Create user student - Ubuntu or CentOS] *******************************************************************************************************************************************************
+changed: [dev-ubuntu]
+changed: [dev-centos]
+
+TASK [common : Add SSH public key for the new user on Ubuntu] ************************************************************************************************************************************************
 skipping: [dev-centos]
-[WARNING]: The input password appears not to have been hashed. The 'password' argument must be encrypted for this module to work properly.
+changed: [dev-ubuntu]
+
+TASK [common : Add SSH public key for the new user on RedHat] ************************************************************************************************************************************************
+skipping: [dev-ubuntu]
+changed: [dev-centos]
+
+TASK [common : Set admin group name based on OS] *************************************************************************************************************************************************************
 ok: [dev-ubuntu]
+ok: [dev-centos]
+
+TASK [common : Reset SSH connection] *************************************************************************************************************************************************************************
+[WARNING]: reset_connection task does not support when conditional
+
+TASK [common : Reset SSH connection] *************************************************************************************************************************************************************************
+
+TASK [common : Gather facts as student] **********************************************************************************************************************************************************************
+ok: [dev-centos]
+ok: [dev-ubuntu]
+
+TASK [common : Set admin group name based on OS] *************************************************************************************************************************************************************
+ok: [dev-ubuntu]
+ok: [dev-centos]
 
 TASK [common : Update apt package cache - Ubuntu] ************************************************************************************************************************************************************
 skipping: [dev-centos]
@@ -25,63 +70,56 @@ changed: [dev-ubuntu]
 
 TASK [common : Check if reboot required - Ubuntu] ************************************************************************************************************************************************************
 skipping: [dev-centos]
-ok: [dev-ubuntu]
+changed: [dev-ubuntu]
 
-TASK [common : Reboot Ubuntu when required] ******************************************************************************************************************************************************************
-skipping: [dev-ubuntu]
-skipping: [dev-centos]
-
-TASK [common : Create user student - CentOs] *****************************************************************************************************************************************************************
+TASK [common : Update dnf package cache - CentOS] ************************************************************************************************************************************************************
 skipping: [dev-ubuntu]
 ok: [dev-centos]
 
-TASK [common : Update dnf package cache] *********************************************************************************************************************************************************************
+TASK [common : Check if reboot required - CentOS] ************************************************************************************************************************************************************
 skipping: [dev-ubuntu]
-changed: [dev-centos]
-
-TASK [common : Add SSH public key for the new user on Ubuntu] ************************************************************************************************************************************************
-skipping: [dev-centos]
-changed: [dev-ubuntu]
-
-TASK [common : Add SSH public key for the new user on Ubuntu] ************************************************************************************************************************************************
-skipping: [dev-ubuntu]
-changed: [dev-centos]
-
-TASK [common : Check current user (outputs 'student')] *******************************************************************************************************************************************************
-changed: [dev-ubuntu]
-changed: [dev-centos]
-
-TASK [common : Verify new student user has sudo access before proceeding] ************************************************************************************************************************************
-ok: [dev-ubuntu]
 ok: [dev-centos]
+
+TASK [common : Flush handlers to reboot immediately if required] *********************************************************************************************************************************************
+
+TASK [common : Flush handlers to reboot immediately if required] *********************************************************************************************************************************************
+
+RUNNING HANDLER [common : Reboot Server] *********************************************************************************************************************************************************************
+changed: [dev-ubuntu]
 
 TASK [common : Set admin group name based on OS] *************************************************************************************************************************************************************
 ok: [dev-ubuntu]
 ok: [dev-centos]
 
-TASK [common : Reset SSH connection] *************************************************************************************************************************************************************************
-
-TASK [common : Reset SSH connection] *************************************************************************************************************************************************************************
-
 TASK [common : Get members of the sudo groups] ***************************************************************************************************************************************************************
 ok: [dev-centos]
 ok: [dev-ubuntu]
 
-TASK [common : Identify default sudo users to Remove] ********************************************************************************************************************************************************
+TASK [common : Identify default sudo users to downgrade] *****************************************************************************************************************************************************
 ok: [dev-ubuntu]
 ok: [dev-centos]
 
-TASK [common : Remove initial sudo users] ********************************************************************************************************************************************************************
-changed: [dev-centos] => (item=shahar)
-changed: [dev-ubuntu] => (item=shahar)
+TASK [common : Remove default users from admin group (sudo/wheel)] *******************************************************************************************************************************************
+changed: [dev-centos] => (item=ec2-user)
+changed: [dev-ubuntu] => (item=ubuntu)
+
+TASK [common : cloud-init sudoers file] **********************************************************************************************************************************************************************
+changed: [dev-centos]
+changed: [dev-ubuntu]
+
+TASK [common : Check current user (outputs 'student')] *******************************************************************************************************************************************************
+ok: [dev-centos]
+ok: [dev-ubuntu]
+
+TASK [common : Verify new student user has sudo access before proceeding] ************************************************************************************************************************************
+ok: [dev-centos]
+ok: [dev-ubuntu]
 
 TASK [docker : Remove existing Docker repo files to avoid Signed-By conflict] ********************************************************************************************************************************
-skipping: [dev-centos] => (item=/etc/apt/sources.list.d/docker.sources)
 skipping: [dev-centos] => (item=/etc/apt/sources.list.d/docker.list)
 skipping: [dev-centos] => (item=/etc/apt/sources.list.d/download_docker_com_linux_ubuntu.list)
 skipping: [dev-centos] => (item=/etc/apt/keyrings/docker.gpg)
 skipping: [dev-centos]
-changed: [dev-ubuntu] => (item=/etc/apt/sources.list.d/docker.sources)
 ok: [dev-ubuntu] => (item=/etc/apt/sources.list.d/docker.list)
 ok: [dev-ubuntu] => (item=/etc/apt/sources.list.d/download_docker_com_linux_ubuntu.list)
 ok: [dev-ubuntu] => (item=/etc/apt/keyrings/docker.gpg)
@@ -96,11 +134,11 @@ changed: [dev-ubuntu]
 
 TASK [docker : Update apt and install Docker Engine] *********************************************************************************************************************************************************
 skipping: [dev-centos]
-ok: [dev-ubuntu]
+changed: [dev-ubuntu]
 
 TASK [docker : Install Docker Module for Python] *************************************************************************************************************************************************************
 skipping: [dev-centos]
-ok: [dev-ubuntu]
+changed: [dev-ubuntu]
 
 TASK [docker : Remove conflicting packages] ******************************************************************************************************************************************************************
 skipping: [dev-ubuntu]
@@ -112,60 +150,74 @@ ok: [dev-centos]
 
 TASK [docker : Add Docker CE repository] *********************************************************************************************************************************************************************
 skipping: [dev-ubuntu]
-ok: [dev-centos]
+changed: [dev-centos]
 
 TASK [docker : Install Docker CE packages] *******************************************************************************************************************************************************************
 skipping: [dev-ubuntu]
-ok: [dev-centos]
+changed: [dev-centos]
 
 TASK [docker : Enable and start Docker] **********************************************************************************************************************************************************************
 ok: [dev-ubuntu]
-ok: [dev-centos]
+changed: [dev-centos]
 
 TASK [docker : Log into DockerHub] ***************************************************************************************************************************************************************************
-ok: [dev-ubuntu]
-ok: [dev-centos]
-
-TASK [docker : Load app.env variables for the role] **********************************************************************************************************************************************************
-ok: [dev-centos]
-ok: [dev-ubuntu]
-
-TASK [docker : Deploy app] ***********************************************************************************************************************************************************************************
-ok: [dev-ubuntu]
-ok: [dev-centos]
-
-TASK [docker : Wait until port 8080 answers] *****************************************************************************************************************************************************************
 changed: [dev-ubuntu]
 changed: [dev-centos]
 
-TASK [docker : Show port checkout] ***************************************************************************************************************************************************************************
+TASK [app : Load app.env variables for the role] *************************************************************************************************************************************************************
+ok: [dev-ubuntu]
+ok: [dev-centos]
+
+TASK [app : Deploy app] **************************************************************************************************************************************************************************************
+changed: [dev-centos]
+changed: [dev-ubuntu]
+
+TASK [app : Wait until port 8080 answers] ********************************************************************************************************************************************************************
+ok: [dev-centos]
+ok: [dev-ubuntu]
+
+TASK [app : Show port checkout] ******************************************************************************************************************************************************************************
 ok: [dev-ubuntu] => {
-    "output.stderr_lines": [
-        "Connection to localhost (127.0.0.1) 8080 port [tcp/http-alt] succeeded!"
-    ]
+    "app_output": {
+        "changed": false,
+        "elapsed": 2,
+        "failed": false,
+        "match_groupdict": {},
+        "match_groups": [],
+        "path": null,
+        "port": 8080,
+        "search_regex": null,
+        "state": "started"
+    }
 }
 ok: [dev-centos] => {
-    "output.stderr_lines": [
-        "Ncat: Version 7.92 ( https://nmap.org/ncat )",
-        "Ncat: Connected to 127.0.0.1:8080.",
-        "Ncat: 0 bytes sent, 0 bytes received in 0.03 seconds."
-    ]
+    "app_output": {
+        "changed": false,
+        "elapsed": 2,
+        "failed": false,
+        "match_groupdict": {},
+        "match_groups": [],
+        "path": null,
+        "port": 8080,
+        "search_regex": null,
+        "state": "started"
+    }
 }
 
-TASK [docker : Run env inside the container and show environment variables] **********************************************************************************************************************************
-changed: [dev-ubuntu]
-changed: [dev-centos]
+TASK [app : Run env inside the container and show environment variables] *************************************************************************************************************************************
+ok: [dev-centos]
+ok: [dev-ubuntu]
 
-TASK [docker : Show env variables] ***************************************************************************************************************************************************************************
+TASK [app : Show env variables] ******************************************************************************************************************************************************************************
 ok: [dev-ubuntu] => {
-    "output.stdout_lines": [
+    "app_output.stdout_lines": [
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-        "HOSTNAME=15cec90af529",
+        "HOSTNAME=0d574f7efeca",
         "APP_NAME=exam-app",
         "APP_ENV=shahar_env",
         "APP_PORT=8080",
         "NGINX_PORT=80",
-        "NGINX_VERSION=1.31.10",
+        "NGINX_VERSION=1.31.11",
         "PKG_RELEASE=1",
         "DYNPKG_RELEASE=1",
         "NJS_VERSION=1.0.2",
@@ -175,14 +227,14 @@ ok: [dev-ubuntu] => {
     ]
 }
 ok: [dev-centos] => {
-    "output.stdout_lines": [
+    "app_output.stdout_lines": [
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-        "HOSTNAME=9d280760809d",
+        "HOSTNAME=f0d73127b827",
         "APP_NAME=exam-app",
         "APP_ENV=shahar_env",
         "APP_PORT=8080",
         "NGINX_PORT=80",
-        "NGINX_VERSION=1.31.10",
+        "NGINX_VERSION=1.31.11",
         "PKG_RELEASE=1",
         "DYNPKG_RELEASE=1",
         "NJS_VERSION=1.0.2",
@@ -192,41 +244,41 @@ ok: [dev-centos] => {
     ]
 }
 
-TASK [docker : Ensure /logs directory exists on control node] ************************************************************************************************************************************************
+TASK [app : Ensure /logs directory exists on control node] ***************************************************************************************************************************************************
 ok: [dev-ubuntu -> localhost]
 
-TASK [docker : Fetch the container logs] *********************************************************************************************************************************************************************
-changed: [dev-ubuntu]
-changed: [dev-centos]
+TASK [app : Fetch the container logs] ************************************************************************************************************************************************************************
+ok: [dev-centos]
+ok: [dev-ubuntu]
 
-TASK [docker : Save container logs to file in /logs folder] **************************************************************************************************************************************************
+TASK [app : Save container logs to file in /logs folder] *****************************************************************************************************************************************************
+ok: [dev-centos -> localhost]
+ok: [dev-ubuntu -> localhost]
+
+TASK [app : Curl the nginx port 8080] ************************************************************************************************************************************************************************
+ok: [dev-centos]
+ok: [dev-ubuntu]
+
+TASK [app : Output curl response  status] ********************************************************************************************************************************************************************
+ok: [dev-ubuntu] => {
+    "app_http_response.status": 200
+}
+ok: [dev-centos] => {
+    "app_http_response.status": 200
+}
+
+TASK [app : Output curl response body] ***********************************************************************************************************************************************************************
+ok: [dev-ubuntu] => {
+    "app_http_response.content": "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n<style>\nhtml { color-scheme: light dark; }\nbody { width: 35em; margin: 0 auto;\nfont-family: Tahoma, Verdana, Arial, sans-serif; }\n</style>\n</head>\n<body>\n<h1>Welcome to nginx!</h1>\n<p>If you see this page, nginx is successfully installed and working.\nFurther configuration is required for the web server, reverse proxy, \nAPI gateway, load balancer, content cache, or other features.</p>\n\n<p>For online documentation and support please refer to\n<a href=\"https://nginx.org/\">nginx.org</a>.<br/>\nTo engage with the community please visit\n<a href=\"https://community.nginx.org/\">community.nginx.org</a>.<br/>\nFor enterprise grade support, professional services, additional \nsecurity features and capabilities please refer to\n<a href=\"https://f5.com/nginx\">f5.com/nginx</a>.</p>\n\n<p><em>Thank you for using nginx.</em></p>\n</body>\n</html>\n"
+}
+ok: [dev-centos] => {
+    "app_http_response.content": "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n<style>\nhtml { color-scheme: light dark; }\nbody { width: 35em; margin: 0 auto;\nfont-family: Tahoma, Verdana, Arial, sans-serif; }\n</style>\n</head>\n<body>\n<h1>Welcome to nginx!</h1>\n<p>If you see this page, nginx is successfully installed and working.\nFurther configuration is required for the web server, reverse proxy, \nAPI gateway, load balancer, content cache, or other features.</p>\n\n<p>For online documentation and support please refer to\n<a href=\"https://nginx.org/\">nginx.org</a>.<br/>\nTo engage with the community please visit\n<a href=\"https://community.nginx.org/\">community.nginx.org</a>.<br/>\nFor enterprise grade support, professional services, additional \nsecurity features and capabilities please refer to\n<a href=\"https://f5.com/nginx\">f5.com/nginx</a>.</p>\n\n<p><em>Thank you for using nginx.</em></p>\n</body>\n</html>\n"
+}
+
+TASK [app : Save http response log to file in /logs folder] **************************************************************************************************************************************************
 ok: [dev-ubuntu -> localhost]
 ok: [dev-centos -> localhost]
 
-TASK [docker : Curl the nginx port 8080] *********************************************************************************************************************************************************************
-ok: [dev-ubuntu]
-ok: [dev-centos]
-
-TASK [docker : Output curl response  status] *****************************************************************************************************************************************************************
-ok: [dev-ubuntu] => {
-    "http_response.status": 200
-}
-ok: [dev-centos] => {
-    "http_response.status": 200
-}
-
-TASK [docker : Output curl response body] ********************************************************************************************************************************************************************
-ok: [dev-ubuntu] => {
-    "http_response.content": "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n<style>\nhtml { color-scheme: light dark; }\nbody { width: 35em; margin: 0 auto;\nfont-family: Tahoma, Verdana, Arial, sans-serif; }\n</style>\n</head>\n<body>\n<h1>Welcome to nginx!</h1>\n<p>If you see this page, nginx is successfully installed and working.\nFurther configuration is required for the web server, reverse proxy, \nAPI gateway, load balancer, content cache, or other features.</p>\n\n<p>For online documentation and support please refer to\n<a href=\"https://nginx.org/\">nginx.org</a>.<br/>\nTo engage with the community please visit\n<a href=\"https://community.nginx.org/\">community.nginx.org</a>.<br/>\nFor enterprise grade support, professional services, additional \nsecurity features and capabilities please refer to\n<a href=\"https://f5.com/nginx\">f5.com/nginx</a>.</p>\n\n<p><em>Thank you for using nginx.</em></p>\n</body>\n</html>\n"
-}
-ok: [dev-centos] => {
-    "http_response.content": "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n<style>\nhtml { color-scheme: light dark; }\nbody { width: 35em; margin: 0 auto;\nfont-family: Tahoma, Verdana, Arial, sans-serif; }\n</style>\n</head>\n<body>\n<h1>Welcome to nginx!</h1>\n<p>If you see this page, nginx is successfully installed and working.\nFurther configuration is required for the web server, reverse proxy, \nAPI gateway, load balancer, content cache, or other features.</p>\n\n<p>For online documentation and support please refer to\n<a href=\"https://nginx.org/\">nginx.org</a>.<br/>\nTo engage with the community please visit\n<a href=\"https://community.nginx.org/\">community.nginx.org</a>.<br/>\nFor enterprise grade support, professional services, additional \nsecurity features and capabilities please refer to\n<a href=\"https://f5.com/nginx\">f5.com/nginx</a>.</p>\n\n<p><em>Thank you for using nginx.</em></p>\n</body>\n</html>\n"
-}
-
-TASK [docker : Save http response log to file in /logs folder] ***********************************************************************************************************************************************
-changed: [dev-centos -> localhost]
-changed: [dev-ubuntu -> localhost]
-
 PLAY RECAP ***************************************************************************************************************************************************************************************************
-dev-centos                 : ok=29   changed=8    unreachable=0    failed=0    skipped=10   rescued=0    ignored=0
-dev-ubuntu                 : ok=32   changed=10   unreachable=0    failed=0    skipped=8    rescued=0    ignored=0
+dev-centos                 : ok=34   changed=9    unreachable=0    failed=0    skipped=8    rescued=0    ignored=1
+dev-ubuntu                 : ok=37   changed=12   unreachable=0    failed=0    skipped=7    rescued=0    ignored=1
