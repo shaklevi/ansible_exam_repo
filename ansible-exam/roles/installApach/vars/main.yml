@@ -1,5 +1,0 @@
-#SPDX-License-Identifier: MIT-0
----
-# vars file for installApach
-dest_folder: /var/www/html/
-

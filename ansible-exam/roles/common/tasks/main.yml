@@ -1,12 +1,9 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for common
- 
-- name: Ping
-  ping:
 
 - name: Check if student user is already reachable
-  ansible.builtin.ping:
+  ping:
   register: common_student_ping
   ignore_unreachable: true
   become: false
@@ -28,19 +25,53 @@
           - "!all"
           - "!min"
           - distribution
+    
+    - name: Create user student - Ubuntu or CentOS
+      ansible.builtin.user:
+        name: student
+        create_home: true
+        state: present
+        shell: /bin/bash
+        append: true
+        groups: "{{ 'sudo' if  ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
+        password: "{{ my_vault_pass | password_hash('sha512', vault_password_salt) }}"
+        update_password: on_create
+      become: true
 
-   
-- name: Create user student - Ubuntu or CentOS
-  ansible.builtin.user:
-    name: student
-    create_home: true
-    state: present
-    shell: /bin/bash
-    append: true
-    groups: "{{ 'sudo' if  ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
-    password: "{{ my_vault_pass | password_hash('sha512', vault_password_salt) }}"
-    update_password: on_create
-  become: true
+    - name: Add SSH public key for the new user on Ubuntu
+      when: ansible_facts["os_family"] == "Debian"
+      ansible.posix.authorized_key:
+        user: student
+        state: present
+        key: "{{ lookup('ansible.builtin.file', 'student.pub' )}}"
+      become: true
+
+    - name: Add SSH public key for the new user on RedHat
+      when: ansible_facts["os_family"] == "RedHat"
+      ansible.posix.authorized_key:
+        user: student
+        state: present
+        key: "{{ lookup('ansible.builtin.file', 'student_rsa.pub' )}}"
+      become: true
+
+    - name: Set admin group name based on OS
+      ansible.builtin.set_fact:
+        ansible_user: student
+        ansible_ssh_private_key_file: "~/.ssh/{{ 'student' if  ansible_facts['os_family'] == 'Debian' else 'student_rsa' }}"
+        ansible_become_password: "{{ my_vault_pass }}"
+        ansible_become_exe: "{{ 'sudo.ws' if ansible_facts['os_family'] == 'Debian' else 'sudo'}}"
+        admin_group: "{{ 'sudo' if  ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
+
+    - name: Reset SSH connection
+      meta: reset_connection
+
+
+- name: Gather facts as student
+  ansible.builtin.setup:
+
+- name: Set admin group name based on OS
+  ansible.builtin.set_fact:
+    admin_group: "{{ 'sudo' if ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
 
 
 - name: Update apt package cache - Ubuntu
@@ -49,7 +80,7 @@
     update_cache: true
     cache_valid_time: 3600 
     state: latest
-  when: ansible_facts["os_family"] == "Debian"
+  when: ansible_facts['os_family'] == 'Debian'
   become: true
 
 
@@ -80,36 +111,7 @@
   become: true
   notify: Reboot Server
   
-- name: Add SSH public key for the new user on Ubuntu
-  when: ansible_facts["os_family"] == "Debian"
-  ansible.posix.authorized_key:
-    user: student
-    state: present
-    key: "{{ lookup('ansible.builtin.file', 'student.pub' )}}"
-  become: true
 
-- name: Add SSH public key for the new user on RedHat
-  when: ansible_facts["os_family"] == "RedHat"
-  ansible.posix.authorized_key:
-    user: student
-    state: present
-    key: "{{ lookup('ansible.builtin.file', 'student_rsa.pub' )}}"
-  become: true
-
-
-
-
-
-- name: Set admin group name based on OS
-  ansible.builtin.set_fact:
-    ansible_user: student
-    ansible_ssh_private_key_file: "~/.ssh/{{ 'student' if  ansible_facts['os_family'] == 'Debian' else 'student_rsa' }}"
-    ansible_become_password: "{{ my_vault_pass }}"
-    ansible_become_exe: "{{ 'sudo.ws' if ansible_facts['os_family'] == 'Debian' else 'sudo'}}"
-    admin_group: "{{ 'sudo' if  ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
-
-- name: Reset SSH connection
-  meta: reset_connection
 
 - name: Get members of the sudo groups
   ansible.builtin.getent:
@@ -140,13 +142,19 @@
 
 - name: Run remaining tasks as app user
   become: true
-  ansible.builtin.become_user: student
+  become_user: student
   block:
-    - name: Check current user (outputs 'student')
-      ansible.builtin.command: whoami
-    - name: Verify new student user has sudo access before proceeding 
-      command: sudo -n true
-      changed_when: false
+  
+  - name: Check current user (outputs 'student')
+    ansible.builtin.command: whoami
+    changed_when: false
 
+      
+  - name: Verify new student user has sudo access before proceeding 
+    ansible.builtin.command: whoami
+    become: true
+    changed_when: false
+    become_user: root
+    changed_when: false
   
 

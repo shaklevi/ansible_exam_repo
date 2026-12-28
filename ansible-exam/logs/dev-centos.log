@@ -1,26 +1,10 @@
-2026-12-27T09:33:29.884963167Z /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
-2026-12-27T09:33:29.884984943Z /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
-2026-12-27T09:33:29.885952572Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
-2026-12-27T09:33:29.892105618Z 10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
-2026-12-27T09:33:29.908621695Z 10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf
-2026-12-27T09:33:29.909032318Z /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
-2026-12-27T09:33:29.909510700Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
-2026-12-27T09:33:29.913553030Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
-2026-12-27T09:33:29.914649893Z /docker-entrypoint.sh: Configuration complete; ready for start up
-2026-12-27T11:07:21.556655294Z 206.238.123.193 - - [27/Dec/2026:11:07:21 +0000] "GET / HTTP/1.1" 200 896 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" "-"
-2026-12-27T12:27:22.418259591Z 54.205.98.41 - - [27/Dec/2026:12:27:22 +0000] "GET / HTTP/1.1" 200 896 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36" "-"
-2026-12-27T13:29:34.389809418Z 85.217.149.32 - - [27/Dec/2026:13:29:34 +0000] "GET / HTTP/1.1" 200 896 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 ModatScanner/1.2 (+https://modat.io/)" "-"
-2026-12-27T13:29:34.500085570Z 85.217.149.32 - - [27/Dec/2026:13:29:34 +0000] "GET /favicon.ico HTTP/1.1" 404 556 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 ModatScanner/1.2 (+https://modat.io/)" "-"
-2026-12-27T13:30:20.890757498Z 67.215.237.87 - - [27/Dec/2026:13:30:20 +0000] "GET /version HTTP/1.1" 404 154 "-" "Mozilla/5.0" "-"
-2026-12-27T13:34:04.357501338Z 85.217.140.39 - - [27/Dec/2026:13:34:04 +0000] "\x16\x03\x01\x00\xF4\x01\x00\x00\xF0\x03\x03\xF1\xAC\x87\x02\x9E\x8C\xB9\x98\x7Fg7k\x97>\xFC\x1F\x15Vy\xE1\xB3\xD7\x1E\xB9\xB4\xD2\x7F\xB9b\x8A\xB6p S\xE0\xFA\x0FA=\x168" 400 158 "-" "-" "-"
-2026-12-27T13:41:39.040795961Z 104.218.165.188 - - [27/Dec/2026:13:41:39 +0000] "\x16\x03\x01\x00\xFC\x01\x00\x00\xF8\x03\x03\x94 S\x85\x8A\xC1]\x1A\xBD\x7F<\xCD" 400 158 "-" "-" "-"
-2026-12-27T13:41:49.120522057Z 104.218.165.188 - - [27/Dec/2026:13:41:49 +0000] "GET / HTTP/1.1" 200 896 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0" "-"
-2026-12-27T13:42:07.191248177Z 104.218.165.188 - - [27/Dec/2026:13:42:07 +0000] "GET /favicon.ico HTTP/1.1" 404 556 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0" "-"
-2026-12-27T13:42:07.259534809Z 104.218.165.188 - - [27/Dec/2026:13:42:07 +0000] "GET /robots.txt HTTP/1.1" 404 556 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0" "-"
-2026-12-27T13:42:07.326997981Z 104.218.165.188 - - [27/Dec/2026:13:42:07 +0000] "GET /sitemap.xml HTTP/1.1" 404 556 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0" "-"
-2026-12-27T13:42:07.391261714Z 104.218.165.188 - - [27/Dec/2026:13:42:07 +0000] "GET /config.json HTTP/1.1" 404 556 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_7_0) AppleWebKit/535.11 (KHTML, like Gecko) Chrome/17.0.963.56 Safari/535.11" "-"
-2026-12-27T14:02:26.261295203Z 177.68.44.239 - - [27/Dec/2026:14:02:26 +0000] "GET http://a7x.overflow.biz/hachk.php HTTP/1.1" 404 154 "-" "proxy-prefilter/1" "-"
-2026-12-27T14:14:15.388362268Z 88.96.57.126 - - [27/Dec/2026:14:14:15 +0000] "GET / HTTP/1.1" 200 896 "-" "research" "-"
-2026-12-27T14:14:15.456173673Z 88.96.57.126 - - [27/Dec/2026:14:14:15 +0000] "GET /favicon.ico HTTP/1.1" 404 154 "-" "research" "-"
-2026-12-27T14:37:47.227267793Z 172.17.0.1 - - [27/Dec/2026:14:37:47 +0000] "GET / HTTP/1.1" 200 896 "-" "ansible-httpget" "-"
-2026-12-27T14:42:25.848351485Z 172.17.0.1 - - [27/Dec/2026:14:42:25 +0000] "GET / HTTP/1.1" 200 896 "-" "ansible-httpget" "-"
+2026-12-28T15:36:37.882647901Z /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-28T15:36:37.884422670Z /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-28T15:36:37.884440978Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-28T15:36:37.889476859Z 10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
+2026-12-28T15:36:37.904018220Z 10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf
+2026-12-28T15:36:37.904351440Z /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-28T15:36:37.904519287Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-28T15:36:37.908092463Z /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-28T15:36:37.916797307Z /docker-entrypoint.sh: Configuration complete; ready for start up
+2026-12-28T15:36:57.213744116Z 172.17.0.1 - - [28/Dec/2026:15:36:57 +0000] "GET / HTTP/1.1" 200 896 "-" "ansible-httpget" "-"
