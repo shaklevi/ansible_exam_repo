@@ -1,37 +1,13 @@
----
 - name: Site Playbook
   hosts: servers
   gather_facts: false
 
   vars:
     src_folder: ./App
-  tasks:
-    - name: Check if student user is already reachable
-      ansible.builtin.ping:
-      register: common_student_ping
-      ignore_unreachable: true
-      become: false
-
-    - name: Clear unreachable host error on first run
-      ansible.builtin.meta: clear_host_errors
-      when: common_student_ping is unreachable
-
-    - name: Bootstrap student user on first run
-      when: common_student_ping is unreachable
-      vars:
-        ansible_user: "{{ initial_user }}"
-        ansible_ssh_private_key_file: "{{ initial_key }}"
-        ansible_become_password: ""
-      block:
-        - name: Gather minimal OS facts for bootstrap
-          ansible.builtin.setup:
-            gather_subset:
-              - "!all"
-              - "!min"
-              - distribution
 
   become: true
   roles:
     - role: common
     - role: docker
     - role: app
+   
