@@ -2,6 +2,6 @@
 ---
 # vars file for common
 ansible_user_id: student
-protected_users:
+common_protected_users:
   - student
   - root

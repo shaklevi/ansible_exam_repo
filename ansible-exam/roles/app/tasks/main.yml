@@ -2,96 +2,99 @@
 ---
 # tasks file for app
 
-- name:  Load app.env variables for the role
+- name: Load app.env variables for the role
   ansible.builtin.set_fact:
     app_env_vars: >-
-        {{
-          dict(
-            lookup('ansible.builtin.file', role_path + '/files/app.env').splitlines()
-            
-            
-            | reject('match', '^\s*(#|$)')
-            | select('search', '=')
-            | map('split', '=', 1)
-          )
-        }}
+      {{
+        dict(
+          lookup('ansible.builtin.file', role_path + '/files/app.env').splitlines()
+
+
+          | reject('match', '^\s*(#|$)')
+          | select('search', '=')
+          | map('split', '=', 1)
+        )
+      }}
 
 - name: Deploy app
   community.docker.docker_container:
     name: "{{ app_env_vars.APP_NAME }}"
-    image:  nginx:alpine
+    image: nginx:alpine
     state: started
     restart_policy: unless-stopped
     env: "{{ app_env_vars }}"
-    ports: 
-      - "{{ app_env_vars.APP_PORT }}:{{ app_env_vars.NGINX_PORT }}" 
+    ports:
+      - "{{ app_env_vars.APP_PORT }}:{{ app_env_vars.NGINX_PORT }}"
 
-- name : Wait until port 8080 answers
+- name: Wait until port 8080 answers
   ansible.builtin.wait_for:
     host: 127.0.0.1
     port: "{{ app_env_vars.APP_PORT }}"
     delay: 2
     timeout: 30
-  register: output
+  register: app_output
 
-- name: Show port checkout 
-  debug: 
-    var: output.stderr_lines
+- name: Show port checkout
+  ansible.builtin.debug:
+    var: app_output
 
-- name : Run env inside the container and show environment variables
-  ansible.builtin.shell : docker exec {{ app_env_vars.APP_NAME }} env
-  register: output
-  until: 
-    - "'APP_NAME=' in output.stdout"
-    - "'APP_ENV=' in output.stdout"
-    - "'APP_PORT=' in output.stdout"
-    - "'NGINX_PORT=' in output.stdout"
-  
+- name: Run env inside the container and show environment variables
+  ansible.builtin.command: docker exec {{ app_env_vars.APP_NAME }} env
+  register: app_output
+  until:
+    - "'APP_NAME=' in app_output.stdout"
+    - "'APP_ENV=' in app_output.stdout"
+    - "'APP_PORT=' in app_output.stdout"
+    - "'NGINX_PORT=' in app_output.stdout"
+  changed_when: false
+
 - name: Show env variables
-  debug: 
-    var: output.stdout_lines
+  ansible.builtin.debug:
+    var: app_output.stdout_lines
 
-- name : Ensure /logs directory exists on control node
+- name: Ensure /logs directory exists on control node
   ansible.builtin.file:
     path: "{{ playbook_dir }}/logs"
     state: directory
-    mode: '0755'
+    mode: "0755"
   delegate_to: localhost
   run_once: true
   become: false
 
-- name :  Fetch the container logs
-  ansible.builtin.shell: docker logs -t "{{ app_env_vars.APP_NAME }}"
-  register: container_log
+- name: Fetch the container logs
+  ansible.builtin.command: docker logs -t "{{ app_env_vars.APP_NAME }}"
+  register: app_container_log
+  changed_when: false
 
-- name : Save container logs to file in /logs folder
+- name: Save container logs to file in /logs folder
   ansible.builtin.copy:
-    content: "{{ container_log.stdout }}\n"  
+    content: "{{ app_container_log.stdout }}\n"
     dest: "{{ playbook_dir }}/logs/{{ inventory_hostname }}.log"
-    mode: '0644'
+    mode: "0644"
   delegate_to: localhost
   become: false
+  changed_when: false
 
-
-- name : Curl the nginx port 8080
-  ansible.builtin.uri: 
+- name: Curl the nginx port 8080
+  ansible.builtin.uri:
     url: http://localhost:8080
     method: GET
-    return_content: yes
-  register: http_response
+    return_content: true
+  register: app_http_response
 
 - name: Output curl response  status
-  debug: 
-    var: http_response.status
+  ansible.builtin.debug:
+    var: app_http_response.status
 
 - name: Output curl response body
-  debug: 
-    var: http_response.content
+  ansible.builtin.debug:
+    var: app_http_response.content
 
-- name : Save http response log to file in /logs folder
+- name: Save http response log to file in /logs folder
   ansible.builtin.copy:
-    content: "{{ http_response }}\n"  
+    content: "{{ app_http_response }}\n"
     dest: "logs/{{ inventory_hostname }}-http.log"
-    mode: '0644'
+    mode: "0644"
   delegate_to: localhost
   become: false
+  changed_when: false

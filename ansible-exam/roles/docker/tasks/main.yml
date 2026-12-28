@@ -10,11 +10,10 @@
         path: "{{ item }}"
         state: absent
       loop:
-        - /etc/apt/sources.list.d/docker.sources
         - /etc/apt/sources.list.d/docker.list
         - /etc/apt/sources.list.d/download_docker_com_linux_ubuntu.list
         - /etc/apt/keyrings/docker.gpg
-  
+
     - name: Ensure python3-debian is installed for deb822_repository
       ansible.builtin.apt:
         name: python3-debian
@@ -33,7 +32,7 @@
       when: ansible_facts['os_family'] == 'Debian'
 
     - name: Update apt and install Docker Engine
-      apt:
+      ansible.builtin.apt:
         pkg:
           - docker-ce
           - docker-ce-cli
@@ -46,8 +45,6 @@
       ansible.builtin.apt:
         name: python3-docker
         state: present
-
-
 
 - name: Install docker on RedHat
   when: ansible_facts["os_family"] == "RedHat"
@@ -85,19 +82,15 @@
           - docker-buildx-plugin
           - docker-compose-plugin
         state: present
-     
+
 - name: Enable and start Docker
   ansible.builtin.systemd:
     name: docker
     enabled: true
     state: started
 
-
-
 - name: Log into DockerHub
   community.docker.docker_login:
     username: "{{ docker_user }}"
     password: "{{ docker_pass }}"
   no_log: true
-  
-
